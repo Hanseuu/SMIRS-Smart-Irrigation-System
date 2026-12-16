@@ -1,0 +1,431 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1180" width="1240" height="1180" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="pcbUno" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00979C"/>
+      <stop offset="100%" stop-color="#007E82"/>
+    </linearGradient>
+    <linearGradient id="pcbBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1565C0"/>
+      <stop offset="100%" stop-color="#0D47A1"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8eaed"/>
+      <stop offset="50%" stop-color="#b0b6bd"/>
+      <stop offset="100%" stop-color="#8a9097"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6e27a"/>
+      <stop offset="100%" stop-color="#c9a227"/>
+    </linearGradient>
+    <linearGradient id="airGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3f2fd"/>
+      <stop offset="100%" stop-color="#90caf9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1240" height="980" fill="#f7f8fa"/>
+
+  <text x="620" y="40" text-anchor="middle" font-size="23" font-weight="bold" fill="#17202a">ILUSTRASI RANGKAIAN — SISTEM PENYIRAMAN OTOMATIS</text>
+  <text x="620" y="64" text-anchor="middle" font-size="13.5" fill="#566573">Sensor Kelembapan Tanah · Arduino Uno R3 · Modul Relay · Pompa Air DC · Modul Bluetooth</text>
+
+  <!-- ============================================================ -->
+  <!--  SENSOR KELEMBAPAN: modul pembanding + probe                  -->
+  <!-- ============================================================ -->
+  <text x="150" y="112" text-anchor="middle" font-size="13" font-weight="bold" fill="#1b5e20">SENSOR KELEMBAPAN TANAH</text>
+  <text x="150" y="129" text-anchor="middle" font-size="10.5" fill="#33691e">modul pembanding + probe</text>
+
+  <!-- papan modul -->
+  <rect x="62" y="140" width="176" height="74" rx="4" fill="#1B5E20" stroke="#0d3d10" stroke-width="2"/>
+  <circle cx="86" cy="177" r="13" fill="#2b2b2b" stroke="#111" stroke-width="1.5"/>
+  <rect x="80" y="171" width="12" height="4" rx="1" fill="#d7ccc8"/>
+  <text x="86" y="203" text-anchor="middle" font-size="7.5" fill="#a5d6a7">trimpot</text>
+  <circle cx="118" cy="162" r="5" fill="#ff5252" stroke="#7f0000" stroke-width="1"/>
+  <circle cx="118" cy="182" r="5" fill="#69f0ae" stroke="#1b5e20" stroke-width="1"/>
+  <rect x="134" y="152" width="26" height="22" rx="2" fill="#212121"/>
+  <text x="147" y="167" text-anchor="middle" font-size="7" fill="#9e9e9e">LM393</text>
+
+  <!-- header 4 pin modul -->
+  <rect x="196" y="148" width="18" height="60" rx="2" fill="#212121"/>
+  <rect x="199" y="152" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="199" y="166" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="199" y="180" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="199" y="194" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <text x="226" y="160" font-size="9" font-weight="bold" fill="#1b5e20">AOUT</text>
+  <text x="226" y="174" font-size="9" fill="#757575">DOUT</text>
+  <text x="226" y="188" font-size="9" font-weight="bold" fill="#1b5e20">GND</text>
+  <text x="226" y="202" font-size="9" font-weight="bold" fill="#1b5e20">VCC</text>
+
+  <!-- kabel modul ke probe -->
+  <path d="M 100 214 C 100 250 118 260 120 292" fill="none" stroke="#9e9e9e" stroke-width="3"/>
+  <path d="M 160 214 C 160 250 178 260 180 292" fill="none" stroke="#9e9e9e" stroke-width="3"/>
+
+  <!-- probe: dua lempeng garpu -->
+  <rect x="104" y="292" width="92" height="20" rx="3" fill="#263238" stroke="#101c20" stroke-width="1.5"/>
+  <rect x="112" y="312" width="24" height="112" rx="3" fill="url(#gold)" stroke="#8d6e3a" stroke-width="1.5"/>
+  <rect x="164" y="312" width="24" height="112" rx="3" fill="url(#gold)" stroke="#8d6e3a" stroke-width="1.5"/>
+  <polygon points="112,424 136,424 124,446" fill="#c9a227" stroke="#8d6e3a" stroke-width="1.5"/>
+  <polygon points="164,424 188,424 176,446" fill="#c9a227" stroke="#8d6e3a" stroke-width="1.5"/>
+  <text x="150" y="470" text-anchor="middle" font-size="10" fill="#4e342e">tancapkan sampai</text>
+  <text x="150" y="484" text-anchor="middle" font-size="10" fill="#4e342e">kedua lempeng terbenam</text>
+
+  <!-- tanah -->
+  <path d="M 56 500 Q 150 488 244 500 L 244 540 Q 150 532 56 540 Z" fill="#8d6e63" opacity="0.5"/>
+  <text x="150" y="527" text-anchor="middle" font-size="10" font-style="italic" fill="#4e342e">tanah</text>
+
+  <!-- ============================================================ -->
+  <!--  SENSOR I2C (AI Enhancement)                                  -->
+  <!-- ============================================================ -->
+  <text x="150" y="588" text-anchor="middle" font-size="13" font-weight="bold" fill="#e65100">SENSOR I2C (OPSIONAL)</text>
+  <text x="150" y="605" text-anchor="middle" font-size="10.5" fill="#ff6f00">untuk AI · ketiga sensor pakai SDA/SCL yang sama</text>
+
+  <!-- AHT20 -->
+  <rect x="38" y="618" width="80" height="58" rx="4" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+  <text x="78" y="638" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#bf360c">AHT20</text>
+  <text x="78" y="654" text-anchor="middle" font-size="8.5" fill="#e65100">Suhu &amp;</text>
+  <text x="78" y="667" text-anchor="middle" font-size="8.5" fill="#e65100">Kelembapan</text>
+
+  <!-- BMP280 -->
+  <rect x="128" y="618" width="80" height="58" rx="4" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+  <text x="168" y="638" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#bf360c">BMP280</text>
+  <text x="168" y="654" text-anchor="middle" font-size="8.5" fill="#e65100">Tekanan</text>
+  <text x="168" y="667" text-anchor="middle" font-size="8.5" fill="#e65100">Udara</text>
+
+  <!-- BH1750 -->
+  <rect x="218" y="618" width="80" height="58" rx="4" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+  <text x="258" y="638" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#bf360c">BH1750</text>
+  <text x="258" y="654" text-anchor="middle" font-size="8.5" fill="#e65100">Intensitas</text>
+  <text x="258" y="667" text-anchor="middle" font-size="8.5" fill="#e65100">Cahaya</text>
+
+  <!-- header pin I2C (representasi) -->
+  <rect x="306" y="626" width="18" height="52" rx="2" fill="#212121"/>
+  <rect x="309" y="630" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="309" y="644" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="309" y="658" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="309" y="672" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <text x="334" y="638" font-size="9" font-weight="bold" fill="#e65100">VCC</text>
+  <text x="334" y="652" font-size="9" font-weight="bold" fill="#e65100">GND</text>
+  <text x="334" y="666" font-size="9" font-weight="bold" fill="#e65100">SDA</text>
+  <text x="334" y="680" font-size="9" font-weight="bold" fill="#e65100">SCL</text>
+
+  <!-- ============================================================ -->
+  <!--  ARDUINO UNO R3                                               -->
+  <!-- ============================================================ -->
+  <rect x="408" y="306" width="364" height="252" rx="10" fill="url(#pcbUno)" stroke="#005f63" stroke-width="2.5"/>
+
+  <!-- header digital (atas) -->
+  <rect x="430" y="300" width="322" height="20" rx="2" fill="#1a1a1a"/>
+  <!-- header power/analog (bawah) -->
+  <rect x="446" y="544" width="300" height="20" rx="2" fill="#1a1a1a"/>
+
+  <!-- USB type-B -->
+  <rect x="372" y="336" width="42" height="48" rx="3" fill="url(#metal)" stroke="#6b7177" stroke-width="2"/>
+  <rect x="380" y="346" width="26" height="28" rx="2" fill="#5a6065"/>
+  <text x="393" y="330" text-anchor="middle" font-size="9" fill="#e0f2f1">USB</text>
+
+  <!-- barrel jack -->
+  <rect x="374" y="470" width="40" height="42" rx="5" fill="#1a1a1a" stroke="#000" stroke-width="1.5"/>
+  <circle cx="394" cy="491" r="9" fill="#424242" stroke="#000" stroke-width="1.5"/>
+  <circle cx="394" cy="491" r="3.5" fill="#9e9e9e"/>
+
+  <!-- chip utama -->
+  <rect x="556" y="420" width="120" height="40" rx="3" fill="#1c1c1c" stroke="#000" stroke-width="1.5"/>
+  <text x="616" y="437" text-anchor="middle" font-size="8.5" fill="#bdbdbd">ATmega328P</text>
+  <text x="616" y="451" text-anchor="middle" font-size="7.5" fill="#8d8d8d">mikrokontroler</text>
+  <circle cx="566" cy="428" r="2.5" fill="#616161"/>
+
+  <!-- tombol reset -->
+  <rect x="440" y="332" width="22" height="22" rx="3" fill="#b0bec5" stroke="#607d8b" stroke-width="1.5"/>
+  <circle cx="451" cy="343" r="6" fill="#d32f2f" stroke="#7f0000" stroke-width="1"/>
+  <text x="451" y="368" text-anchor="middle" font-size="7.5" fill="#e0f2f1">RESET</text>
+
+  <!-- LED bawaan -->
+  <rect x="496" y="340" width="13" height="9" rx="1.5" fill="#ffee58" stroke="#f9a825" stroke-width="1"/>
+  <text x="520" y="348" font-size="9" font-weight="bold" fill="#fffde7">L (D13)</text>
+
+  <text x="616" y="492" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">ARDUINO</text>
+  <text x="616" y="512" text-anchor="middle" font-size="15" font-weight="bold" fill="#e0f2f1">UNO R3</text>
+  <text x="616" y="530" text-anchor="middle" font-size="9" fill="#b2dfdb">mikrokontroler / otak sistem</text>
+
+  <!-- pin digital yang dipakai -->
+  <rect x="452" y="304" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="457" y="294" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">13</text>
+  <rect x="556" y="304" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="561" y="294" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">8</text>
+  <rect x="596" y="304" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="601" y="294" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">7</text>
+  <rect x="692" y="304" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="697" y="294" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">3</text>
+  <rect x="716" y="304" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="721" y="294" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">2</text>
+  <text x="590" y="278" text-anchor="middle" font-size="9.5" fill="#00695c">— HEADER DIGITAL —</text>
+
+  <!-- pin power/analog -->
+  <rect x="520" y="548" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="525" y="582" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">5V</text>
+  <rect x="546" y="548" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="551" y="596" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">GND</text>
+  <rect x="572" y="548" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="577" y="582" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">GND</text>
+  <rect x="664" y="548" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="669" y="582" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">A0</text>
+  <!-- pin A4/A5 untuk I2C -->
+  <rect x="690" y="548" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="695" y="596" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">A4</text>
+  <rect x="716" y="548" width="11" height="12" rx="1" fill="url(#gold)"/>
+  <text x="721" y="596" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#004d40">A5</text>
+  <text x="700" y="610" text-anchor="middle" font-size="9.5" fill="#00695c">— HEADER POWER / ANALOG —</text>
+  <text x="693" y="624" text-anchor="middle" font-size="8.5" fill="#e65100">(SDA)</text>
+  <text x="719" y="624" text-anchor="middle" font-size="8.5" fill="#e65100">(SCL)</text>
+
+  <!-- ============================================================ -->
+  <!--  MODUL RELAY                                                  -->
+  <!-- ============================================================ -->
+  <text x="1000" y="112" text-anchor="middle" font-size="13" font-weight="bold" fill="#0d47a1">MODUL RELAY 1 CHANNEL</text>
+  <text x="1000" y="129" text-anchor="middle" font-size="10.5" fill="#1565c0">aktuator — saklar elektronik</text>
+
+  <rect x="862" y="142" width="276" height="150" rx="5" fill="url(#pcbBlue)" stroke="#07306b" stroke-width="2"/>
+
+  <!-- kubus relay -->
+  <rect x="980" y="160" width="86" height="66" rx="3" fill="#1a1a1a" stroke="#000" stroke-width="1.5"/>
+  <text x="1023" y="186" text-anchor="middle" font-size="8.5" fill="#cfd8dc">SRD-05VDC</text>
+  <text x="1023" y="200" text-anchor="middle" font-size="8" fill="#90a4ae">SL-C</text>
+  <text x="1023" y="216" text-anchor="middle" font-size="7.5" fill="#78909c">coil + kontak</text>
+
+  <!-- optocoupler + led -->
+  <rect x="906" y="166" width="24" height="18" rx="2" fill="#212121"/>
+  <text x="918" y="179" text-anchor="middle" font-size="6.5" fill="#9e9e9e">opto</text>
+  <circle cx="946" cy="175" r="5" fill="#ff7043" stroke="#bf360c" stroke-width="1"/>
+
+  <!-- header kontrol 3 pin -->
+  <rect x="872" y="196" width="18" height="60" rx="2" fill="#212121"/>
+  <rect x="875" y="201" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="875" y="216" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="875" y="231" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <text x="898" y="209" font-size="9" font-weight="bold" fill="#e3f2fd">IN</text>
+  <text x="898" y="224" font-size="9" font-weight="bold" fill="#e3f2fd">GND</text>
+  <text x="898" y="239" font-size="9" font-weight="bold" fill="#e3f2fd">VCC</text>
+
+  <!-- terminal sekrup hijau -->
+  <rect x="972" y="240" width="150" height="46" rx="3" fill="#2e7d32" stroke="#1b5e20" stroke-width="2"/>
+  <g>
+    <rect x="982" y="250" width="38" height="28" rx="2" fill="#1b5e20"/>
+    <circle cx="1001" cy="264" r="7" fill="url(#metal)" stroke="#555" stroke-width="1"/>
+    <path d="M 997 264 L 1005 264" stroke="#444" stroke-width="1.6"/>
+    <text x="1001" y="296" text-anchor="middle" font-size="9" font-weight="bold" fill="#1b5e20">NO</text>
+  </g>
+  <g>
+    <rect x="1028" y="250" width="38" height="28" rx="2" fill="#1b5e20"/>
+    <circle cx="1047" cy="264" r="7" fill="url(#metal)" stroke="#555" stroke-width="1"/>
+    <path d="M 1043 264 L 1051 264" stroke="#444" stroke-width="1.6"/>
+    <text x="1047" y="296" text-anchor="middle" font-size="9" font-weight="bold" fill="#1b5e20">COM</text>
+  </g>
+  <g>
+    <rect x="1074" y="250" width="38" height="28" rx="2" fill="#1b5e20"/>
+    <circle cx="1093" cy="264" r="7" fill="url(#metal)" stroke="#555" stroke-width="1"/>
+    <path d="M 1089 264 L 1097 264" stroke="#444" stroke-width="1.6"/>
+    <text x="1093" y="296" text-anchor="middle" font-size="9" fill="#9e9e9e">NC</text>
+  </g>
+  <text x="1140" y="268" font-size="9" fill="#b71c1c">kosong</text>
+
+  <!-- ============================================================ -->
+  <!--  POMPA AIR DC                                                 -->
+  <!-- ============================================================ -->
+  <text x="1000" y="366" text-anchor="middle" font-size="13" font-weight="bold" fill="#01579b">POMPA AIR DC</text>
+  <text x="1000" y="383" text-anchor="middle" font-size="10.5" fill="#0277bd">aktuator — penggerak air</text>
+
+  <!-- badan pompa -->
+  <rect x="946" y="396" width="104" height="92" rx="8" fill="#37474f" stroke="#1c262b" stroke-width="2"/>
+  <rect x="958" y="408" width="80" height="34" rx="4" fill="#546e7a"/>
+  <circle cx="998" cy="460" r="19" fill="#263238" stroke="#101c20" stroke-width="1.5"/>
+  <circle cx="998" cy="460" r="8" fill="#78909c"/>
+  <text x="998" y="464" text-anchor="middle" font-size="10" font-weight="bold" fill="#eceff1">M</text>
+  <!-- corong keluar air -->
+  <rect x="1050" y="418" width="30" height="20" rx="3" fill="#455a64" stroke="#1c262b" stroke-width="1.5"/>
+  <path d="M 1080 428 C 1104 428 1110 448 1106 470" fill="none" stroke="#4fc3f7" stroke-width="6" stroke-linecap="round"/>
+  <text x="1120" y="492" font-size="9" fill="#0277bd">ke selang</text>
+  <!-- saringan bawah -->
+  <rect x="962" y="488" width="72" height="12" rx="3" fill="#263238"/>
+  <text x="998" y="516" text-anchor="middle" font-size="9" fill="#01579b">submersible — rendam dalam air</text>
+
+  <!-- air -->
+  <path d="M 900 536 Q 1000 524 1100 536 L 1100 580 Q 1000 568 900 580 Z" fill="url(#airGrad)" opacity="0.75"/>
+  <text x="1000" y="562" text-anchor="middle" font-size="10" font-style="italic" fill="#01579b">wadah air</text>
+
+  <!-- ============================================================ -->
+  <!--  MODUL BLUETOOTH                                              -->
+  <!-- ============================================================ -->
+  <text x="150" y="820" text-anchor="middle" font-size="13" font-weight="bold" fill="#4a148c">MODUL BLUETOOTH SERIAL</text>
+  <text x="150" y="837" text-anchor="middle" font-size="10.5" fill="#6a1b9a">HC-06 · HM-10 · HC-08 · AT-09</text>
+
+  <rect x="74" y="850" width="152" height="86" rx="4" fill="#4A148C" stroke="#2a0845" stroke-width="2"/>
+  <rect x="88" y="862" width="64" height="44" rx="3" fill="url(#metal)" stroke="#78909c" stroke-width="1.5"/>
+  <text x="120" y="880" text-anchor="middle" font-size="7.5" fill="#37474f">CC2541</text>
+  <text x="120" y="892" text-anchor="middle" font-size="7" fill="#546e7a">BLE / SPP</text>
+  <circle cx="168" cy="868" r="4.5" fill="#64ffda" stroke="#004d40" stroke-width="1"/>
+  <text x="178" y="871" font-size="7.5" fill="#e1bee7">LED</text>
+  <path d="M 186 900 l 10 -8 l 0 16 z" fill="#ce93d8"/>
+
+  <!-- header 4 pin -->
+  <rect x="190" y="852" width="18" height="60" rx="2" fill="#212121"/>
+  <rect x="193" y="856" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="193" y="870" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="193" y="884" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <rect x="193" y="898" width="12" height="9" rx="1" fill="url(#gold)"/>
+  <text x="218" y="864" font-size="9" font-weight="bold" fill="#4a148c">VCC</text>
+  <text x="218" y="878" font-size="9" font-weight="bold" fill="#4a148c">GND</text>
+  <text x="218" y="892" font-size="9" font-weight="bold" fill="#4a148c">TXD</text>
+  <text x="218" y="906" font-size="9" font-weight="bold" fill="#4a148c">RXD</text>
+
+  <!-- gelombang ke HP -->
+  <path d="M 118 940 Q 104 990 112 1036" fill="none" stroke="#7b1fa2" stroke-width="2.2" stroke-dasharray="6,5"/>
+  <path d="M 150 942 Q 136 994 142 1044" fill="none" stroke="#7b1fa2" stroke-width="2.2" stroke-dasharray="6,5"/>
+  <text x="196" y="990" font-size="9.5" fill="#7b1fa2">nirkabel ± 10 m</text>
+
+  <!-- HP -->
+  <rect x="86" y="1052" width="76" height="112" rx="11" fill="#263238" stroke="#101c20" stroke-width="2"/>
+  <rect x="93" y="1064" width="62" height="84" rx="3" fill="#eceff1"/>
+  <text x="124" y="1086" text-anchor="middle" font-size="8" fill="#37474f">[OTOMATIS]</text>
+  <text x="124" y="1099" text-anchor="middle" font-size="8" fill="#37474f">1014 (0%)</text>
+  <text x="124" y="1112" text-anchor="middle" font-size="8" fill="#37474f">KERING</text>
+  <text x="124" y="1128" text-anchor="middle" font-size="8" font-weight="bold" fill="#1b5e20">Pompa: MATI</text>
+  <text x="124" y="1141" text-anchor="middle" font-size="7.5" fill="#546e7a">S N F A K B ?</text>
+  <circle cx="124" cy="1156" r="4.5" fill="none" stroke="#78909c" stroke-width="1.4"/>
+
+  <!-- ============================================================ -->
+  <!--  SUMBER DAYA                                                  -->
+  <!-- ============================================================ -->
+  <!-- baterai arduino -->
+  <text x="470" y="672" text-anchor="middle" font-size="12" font-weight="bold" fill="#e65100">DAYA ARDUINO</text>
+  <rect x="408" y="684" width="124" height="66" rx="5" fill="#37474f" stroke="#1c262b" stroke-width="2"/>
+  <rect x="420" y="696" width="100" height="22" rx="2" fill="#ef6c00"/>
+  <text x="470" y="712" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">9V</text>
+  <circle cx="446" cy="736" r="7" fill="url(#metal)" stroke="#555" stroke-width="1"/>
+  <circle cx="494" cy="736" r="7" fill="url(#metal)" stroke="#555" stroke-width="1"/>
+  <text x="470" y="768" text-anchor="middle" font-size="9.5" fill="#bf360c">ke DC jack</text>
+  <text x="470" y="782" text-anchor="middle" font-size="9" fill="#bf360c">atau powerbank ke USB</text>
+
+  <!-- baterai pompa -->
+  <text x="1000" y="640" text-anchor="middle" font-size="12" font-weight="bold" fill="#e65100">BATERAI POMPA — TERPISAH</text>
+  <rect x="900" y="652" width="200" height="74" rx="5" fill="#37474f" stroke="#1c262b" stroke-width="2"/>
+  <rect x="914" y="666" width="172" height="26" rx="2" fill="#ef6c00"/>
+  <text x="1000" y="685" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">5V / 9V / 12V</text>
+  <text x="1000" y="712" text-anchor="middle" font-size="9" fill="#ffe0b2">samakan dengan rating pompa</text>
+  <circle cx="912" cy="700" r="7" fill="url(#metal)" stroke="#555" stroke-width="1"/>
+  <text x="898" y="704" text-anchor="end" font-size="13" font-weight="bold" fill="#d32f2f">+</text>
+  <circle cx="1088" cy="700" r="7" fill="url(#metal)" stroke="#555" stroke-width="1"/>
+  <text x="1102" y="705" font-size="13" font-weight="bold" fill="#212121">−</text>
+
+  <!-- ============================================================ -->
+  <!--  KABEL                                                        -->
+  <!-- ============================================================ -->
+  <!-- sensor VCC -> D7 (hijau) -->
+  <path d="M 214 156 C 320 150 470 230 601 300" fill="none" stroke="#2e7d32" stroke-width="4" stroke-linecap="round"/>
+  <!-- sensor GND -> GND bawah (hitam) -->
+  <path d="M 214 184 C 300 196 330 470 356 560 C 380 626 500 628 551 568" fill="none" stroke="#212121" stroke-width="4" stroke-linecap="round"/>
+  <!-- sensor AOUT -> A0 (biru) -->
+  <path d="M 214 198 C 310 214 340 490 372 578 C 420 650 620 644 669 568" fill="none" stroke="#1976d2" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- I2C VCC -> 5V (merah) -->
+  <path d="M 324 634 C 390 634 480 614 525 568" fill="none" stroke="#d32f2f" stroke-width="4" stroke-linecap="round"/>
+  <!-- I2C GND -> GND bawah (hitam) -->
+  <path d="M 324 648 C 400 646 500 624 551 568" fill="none" stroke="#212121" stroke-width="4" stroke-linecap="round"/>
+  <!-- I2C SDA -> A4 (oranye) -->
+  <path d="M 324 662 C 420 662 650 610 695 568" fill="none" stroke="#ff6f00" stroke-width="4" stroke-linecap="round"/>
+  <!-- I2C SCL -> A5 (kuning) -->
+  <path d="M 324 676 C 440 676 680 620 721 568" fill="none" stroke="#ffa000" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- bluetooth VCC -> 5V (merah) -->
+  <path d="M 208 860 C 300 840 420 630 525 568" fill="none" stroke="#d32f2f" stroke-width="4" stroke-linecap="round"/>
+  <!-- bluetooth GND -> GND bawah (hitam) -->
+  <path d="M 208 874 C 310 868 450 644 577 568" fill="none" stroke="#212121" stroke-width="4" stroke-linecap="round"/>
+  <!-- bluetooth TXD -> D2 (ungu) -->
+  <path d="M 208 888 C 330 900 348 300 392 262 C 470 216 640 236 721 300" fill="none" stroke="#7b1fa2" stroke-width="4" stroke-linecap="round"/>
+  <!-- bluetooth RXD -> D3 lewat pembagi tegangan (ungu) -->
+  <path d="M 208 902 C 268 916 288 944 312 944" fill="none" stroke="#7b1fa2" stroke-width="4" stroke-linecap="round"/>
+  <rect x="312" y="933" width="34" height="22" rx="3" fill="#fff8e1" stroke="#7b1fa2" stroke-width="2"/>
+  <text x="329" y="948" text-anchor="middle" font-size="10" font-weight="bold" fill="#4a148c">1k</text>
+  <path d="M 346 944 C 390 944 400 290 420 254 C 500 196 660 220 697 300" fill="none" stroke="#7b1fa2" stroke-width="4" stroke-linecap="round"/>
+  <!-- cabang 2k ke GND -->
+  <circle cx="372" cy="944" r="4.5" fill="#7b1fa2"/>
+  <path d="M 372 944 L 372 1000" fill="none" stroke="#7b1fa2" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="358" y="1000" width="28" height="34" rx="3" fill="#fff8e1" stroke="#7b1fa2" stroke-width="2"/>
+  <text x="400" y="1022" text-anchor="middle" font-size="10" font-weight="bold" fill="#4a148c">2k</text>
+  <path d="M 372 1034 L 372 1062" fill="none" stroke="#212121" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="356" y1="1062" x2="388" y2="1062" stroke="#212121" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="361" y1="1070" x2="383" y2="1070" stroke="#212121" stroke-width="3" stroke-linecap="round"/>
+  <line x1="367" y1="1078" x2="377" y2="1078" stroke="#212121" stroke-width="3" stroke-linecap="round"/>
+  <text x="396" y="1076" font-size="9.5" fill="#616161">GND</text>
+  <text x="372" y="1100" text-anchor="middle" font-size="9" fill="#b71c1c">pembagi tegangan</text>
+  <text x="372" y="1113" text-anchor="middle" font-size="9" fill="#b71c1c">5V → 3,3V (wajib)</text>
+
+  <!-- arduino D8 -> relay IN (oranye) -->
+  <path d="M 561 300 C 600 212 740 174 869 205" fill="none" stroke="#f57c00" stroke-width="4" stroke-linecap="round"/>
+  <!-- arduino 5V -> relay VCC (merah) -->
+  <path d="M 525 568 C 640 630 860 420 869 235" fill="none" stroke="#d32f2f" stroke-width="4" stroke-linecap="round"/>
+  <!-- arduino GND -> relay GND (hitam) -->
+  <path d="M 572 568 C 700 626 848 440 869 220" fill="none" stroke="#212121" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- relay NO -> pompa + (merah tebal) -->
+  <path d="M 1001 286 C 1001 330 952 352 944 404" fill="none" stroke="#d32f2f" stroke-width="6" stroke-linecap="round"/>
+  <text x="916" y="372" font-size="9" font-weight="bold" fill="#d32f2f">+ pompa</text>
+  <!-- relay COM -> baterai + (merah tebal) -->
+  <path d="M 1047 286 C 1120 330 1150 560 1060 620 C 980 666 920 672 906 694" fill="none" stroke="#d32f2f" stroke-width="6" stroke-linecap="round"/>
+  <!-- pompa - -> baterai - (hitam tebal) -->
+  <path d="M 1046 440 C 1140 452 1168 620 1094 694" fill="none" stroke="#212121" stroke-width="6" stroke-linecap="round"/>
+  <text x="1150" y="548" font-size="9" font-weight="bold" fill="#212121">− pompa</text>
+
+  <!-- baterai arduino -> DC jack (oranye tebal) -->
+  <path d="M 446 728 C 420 700 400 600 394 516" fill="none" stroke="#ef6c00" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- ============================================================ -->
+  <!--  LEGENDA                                                      -->
+  <!-- ============================================================ -->
+  <rect x="268" y="130" width="112" height="124" rx="6" fill="#ffffff" stroke="#cfd8dc" stroke-width="1.5" opacity="0"/>
+
+  <rect x="460" y="112" width="330" height="166" rx="8" fill="#ffffff" stroke="#cfd8dc" stroke-width="1.5"/>
+  <text x="476" y="134" font-size="12" font-weight="bold" fill="#37474f">KETERANGAN KABEL</text>
+  <line x1="478" y1="152" x2="512" y2="152" stroke="#2e7d32" stroke-width="4" stroke-linecap="round"/>
+  <text x="522" y="156" font-size="10.5" fill="#37474f">Daya sensor (D7)</text>
+  <line x1="478" y1="174" x2="512" y2="174" stroke="#1976d2" stroke-width="4" stroke-linecap="round"/>
+  <text x="522" y="178" font-size="10.5" fill="#37474f">Sinyal analog (A0)</text>
+  <line x1="478" y1="196" x2="512" y2="196" stroke="#f57c00" stroke-width="4" stroke-linecap="round"/>
+  <text x="522" y="200" font-size="10.5" fill="#37474f">Kontrol relay (D8)</text>
+  <line x1="478" y1="218" x2="512" y2="218" stroke="#7b1fa2" stroke-width="4" stroke-linecap="round"/>
+  <text x="522" y="222" font-size="10.5" fill="#37474f">Data Bluetooth (D2 / D3)</text>
+  <line x1="478" y1="240" x2="512" y2="240" stroke="#ff6f00" stroke-width="4" stroke-linecap="round"/>
+  <text x="522" y="244" font-size="10.5" fill="#37474f">I2C SDA (A4)</text>
+  <line x1="478" y1="262" x2="512" y2="262" stroke="#ffa000" stroke-width="4" stroke-linecap="round"/>
+  <text x="522" y="266" font-size="10.5" fill="#37474f">I2C SCL (A5)</text>
+  <line x1="662" y1="152" x2="696" y2="152" stroke="#d32f2f" stroke-width="4" stroke-linecap="round"/>
+  <text x="706" y="156" font-size="10.5" fill="#37474f">Positif / 5V</text>
+  <line x1="662" y1="174" x2="696" y2="174" stroke="#212121" stroke-width="4" stroke-linecap="round"/>
+  <text x="706" y="178" font-size="10.5" fill="#37474f">Ground</text>
+  <line x1="662" y1="196" x2="696" y2="196" stroke="#d32f2f" stroke-width="6.5" stroke-linecap="round"/>
+  <text x="706" y="200" font-size="10.5" fill="#37474f">Daya pompa</text>
+  <line x1="662" y1="218" x2="696" y2="218" stroke="#ef6c00" stroke-width="6.5" stroke-linecap="round"/>
+  <text x="706" y="222" font-size="10.5" fill="#37474f">Daya Arduino</text>
+  <text x="662" y="246" font-size="9.5" font-style="italic" fill="#78909c">Kabel tebal = arus besar</text>
+  <text x="662" y="262" font-size="9.5" font-style="italic" fill="#78909c">Kabel tipis = sinyal</text>
+
+  <!-- ============================================================ -->
+  <!--  PERINGATAN                                                   -->
+  <!-- ============================================================ -->
+  <rect x="620" y="800" width="330" height="156" rx="8" fill="#fdecea" stroke="#c62828" stroke-width="1.8"/>
+  <text x="638" y="824" font-size="12.5" font-weight="bold" fill="#b71c1c">PERINGATAN</text>
+  <text x="638" y="846" font-size="10" fill="#b71c1c">1. Pompa JANGAN mengambil daya dari pin 5V</text>
+  <text x="652" y="860" font-size="10" fill="#b71c1c">atau VIN Arduino. Arus start bisa &gt; 1 A,</text>
+  <text x="652" y="874" font-size="10" fill="#b71c1c">sedangkan jalur 5V Uno hanya ± 0,5 A.</text>
+  <text x="638" y="894" font-size="10" fill="#b71c1c">2. Pembagi tegangan 1k/2k pada jalur D3 ke</text>
+  <text x="652" y="908" font-size="10" fill="#b71c1c">RXD wajib. RXD modul hanya tahan 3,3V.</text>
+  <text x="638" y="928" font-size="10" fill="#b71c1c">3. TXD modul ke D2, RXD ke D3 — menyilang.</text>
+  <text x="638" y="948" font-size="10" fill="#43a047">4. Sensor I2C (AHT20, BMP280, BH1750) bersifat</text>
+  <text x="652" y="962" font-size="10" fill="#43a047">OPSIONAL. Sistem tetap jalan tanpa sensor ini.</text>
+
+  <!-- ============================================================ -->
+  <!--  PENGELOMPOKAN                                                -->
+  <!-- ============================================================ -->
+  <rect x="840" y="118" width="310" height="470" rx="12" fill="none" stroke="#1565c0" stroke-width="2" stroke-dasharray="9,7" opacity="0.5"/>
+  <text x="995" y="608" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1565c0">SISI BEBAN — arus besar, diisolasi kontak relay</text>
+
+  <text x="620" y="962" text-anchor="middle" font-size="10" fill="#78909c">GND baterai pompa tidak perlu disatukan dengan GND Arduino — kontak relay sudah mengisolasi kedua rangkaian.</text>
+</svg>
