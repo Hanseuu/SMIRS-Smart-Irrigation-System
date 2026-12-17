@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Penyiraman Otomatis</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1b2639;
+    --card2: #233047;
+    --line: #2f3e57;
+    --txt: #e8eef7;
+    --dim: #9babc4;
+    --teal: #14b8a6;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --blue: #3b82f6;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    color: var(--txt);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  header { text-align: center; margin-bottom: 18px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--dim); font-size: 12.5px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  /* ---- status koneksi ---- */
+  .conn { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--red); flex: none; }
+  .dot.on { background: var(--green); box-shadow: 0 0 9px var(--green); }
+  .conn-txt { font-size: 13.5px; color: var(--dim); }
+
+  button {
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    border: 0;
+    border-radius: 11px;
+    padding: 15px 14px;
+    width: 100%;
+    cursor: pointer;
+    transition: filter .15s, transform .05s;
+  }
+  button:active:not(:disabled) { transform: scale(.985); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button:hover:not(:disabled) { filter: brightness(1.1); }
+
+  .b-teal  { background: var(--teal); }
+  .b-green { background: var(--green); }
+  .b-red   { background: var(--red); }
+  .b-amber { background: var(--amber); color: #3b2500; }
+  .b-blue  { background: var(--blue); }
+  .b-ghost { background: var(--card2); color: var(--txt); border: 1px solid var(--line); }
+
+  /* ---- panel data ---- */
+  .readout { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .box {
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .box .lbl { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .5px; }
+  .box .val { font-size: 21px; font-weight: 700; margin-top: 3px; }
+
+  .bar { height: 9px; background: var(--card2); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--teal)); transition: width .4s; }
+
+  /* ---- mode desktop (layar lebar) ---- */
+  @media (min-width: 768px) {
+    body { padding: 24px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    
+    .desktop-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    
+    .readout { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .box { padding: 18px; }
+    .box .lbl { font-size: 12px; }
+    .box .val { font-size: 28px; margin-top: 6px; }
+    
+    .bar { height: 14px; margin-top: 18px; }
+    
+    .chart-container {
+      background: var(--card2);
+      border-radius: 12px;
+      padding: 16px;
+      height: 220px;
+      position: relative;
+    }
+    
+    .chart-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: var(--dim);
+      margin-bottom: 12px;
+    }
+    
+    canvas { width: 100% !important; height: 180px !important; }
+  }
+
+  .stack { display: grid; gap: 10px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--dim); margin: 0 0 11px; }
+
+  /* ---- ambang ---- */
+  .thr { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .thr label { font-size: 13px; color: var(--dim); }
+  .thr input {
+    font: inherit; width: 86px; padding: 9px 10px; text-align: center;
+    background: var(--card2); color: var(--txt);
+    border: 1px solid var(--line); border-radius: 9px;
+  }
+  .thr button { width: auto; padding: 9px 15px; font-size: 13px; }
+
+  /* ---- log ---- */
+  pre {
+    background: #0a111f; border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px; margin: 0; height: 170px; overflow-y: auto;
+    font: 11.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #b9c7dd; white-space: pre-wrap; word-break: break-word;
+  }
+
+  .warn {
+    background: #3b1113; border: 1px solid #7f1d1d; color: #fecaca;
+    border-radius: 11px; padding: 13px; font-size: 13px; margin-bottom: 14px;
+  }
+  .warn b { color: #fff; }
+  .hide { display: none; }
+  footer { text-align: center; color: var(--dim); font-size: 11.5px; margin-top: 6px; }
+  code { background: var(--card2); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Penyiraman Otomatis</h1>
+  <div class="sub">Arduino Uno R3 &middot; kendali lewat Bluetooth</div>
+</header>
+
+<!-- peringatan browser tidak didukung -->
+<div id="unsupported" class="warn hide">
+  <b>Browser ini tidak mendukung Web Bluetooth.</b><br>
+  Gunakan <b>Chrome</b> atau <b>Edge</b> di macOS, Windows, atau Android.
+  Safari dan Firefox belum mendukungnya, termasuk di iPhone dan iPad.
+  Untuk iPhone, pakai aplikasi BLE Serial HM-10.
+</div>
+
+<!-- peringatan konteks tidak aman -->
+<div id="insecure" class="warn hide">
+  <b>Halaman ini harus dibuka lewat HTTPS atau localhost.</b><br>
+  Web Bluetooth menolak bekerja pada <code>file://</code>.
+  Lihat <code>web/README.md</code> untuk cara menjalankannya.
+</div>
+
+<div class="card">
+  <div class="conn">
+    <span id="dot" class="dot"></span>
+    <span id="connTxt" class="conn-txt">Belum tersambung</span>
+  </div>
+  <div class="stack">
+    <button id="btnConnect" class="b-teal">Sambungkan Perangkat</button>
+    <button id="btnDisconnect" class="b-ghost hide">Putuskan</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>💧 Sensor Tanah</h2>
+  <div class="readout">
+    <div class="box"><div class="lbl">Kelembapan</div><div class="val" id="vPersen">--</div></div>
+    <div class="box"><div class="lbl">Nilai ADC</div><div class="val" id="vSensor">--</div></div>
+    <div class="box"><div class="lbl">Kondisi Tanah</div><div class="val" id="vKondisi" style="font-size:16px">--</div></div>
+    <div class="box"><div class="lbl">Pompa</div><div class="val" id="vPompa" style="font-size:16px">--</div></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div style="text-align:center;margin-top:9px;font-size:12px;color:var(--dim)">
+    Mode: <b id="vMode" style="color:var(--txt)">--</b>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🌡️ Sensor Lingkungan (AHT20 & BMP280)</h2>
+  <div class="readout">
+    <div class="box" style="background: linear-gradient(135deg, var(--card2), #2d1f3f);">
+      <div class="lbl">🌡️ Suhu</div>
+      <div class="val" id="vSuhu" style="color: #f59e0b;">--</div>
+    </div>
+    <div class="box" style="background: linear-gradient(135deg, var(--card2), #1f3f3f);">
+      <div class="lbl">💧 Kelembapan Udara</div>
+      <div class="val" id="vRH" style="color: #3b82f6;">--</div>
+    </div>
+    <div class="box" style="background: linear-gradient(135deg, var(--card2), #3f2d1f);">
+      <div class="lbl">🔆 Tekanan</div>
+      <div class="val" id="vTekanan" style="font-size:17px; color: #a78bfa;">--</div>
+    </div>
+    <div class="box" style="background: linear-gradient(135deg, var(--card2), #3f3f1f);">
+      <div class="lbl">☀️ Cahaya</div>
+      <div class="val" id="vCahaya" style="font-size:17px; color: #fbbf24;">--</div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:12px;font-size:11px;color:var(--dim)">
+    Data dari sensor I2C: AHT20 (Suhu/RH), BMP280 (Tekanan), BH1750 (Cahaya)
+  </div>
+</div>
+
+<div class="card">
+  <h2>Kendali Pompa</h2>
+  <div class="stack">
+    <button id="btnOn"   class="b-green" disabled>Hidupkan Pompa</button>
+    <button id="btnOff"  class="b-red"   disabled>Matikan Pompa</button>
+    <button id="btnAuto" class="b-amber" disabled>Mode Otomatis</button>
+  </div>
+  <div style="margin-top:10px;font-size:11.5px;color:var(--dim);text-align:center">
+    Pompa manual berhenti sendiri setelah 60 detik, lalu kembali otomatis.
+  </div>
+</div>
+
+<div class="card">
+  <h2>Ambang Batas</h2>
+  <div class="thr">
+    <label>Mulai menyiram bila nilai &ge;</label>
+    <input id="inKering" type="number" min="1" max="1023" value="750" inputmode="numeric">
+  </div>
+  <div class="thr">
+    <label>Berhenti bila nilai &le;</label>
+    <input id="inBasah" type="number" min="1" max="1023" value="450" inputmode="numeric">
+  </div>
+  <div class="row" style="margin-top:11px">
+    <button id="btnKirimAmbang" class="b-blue" disabled>Kirim Ambang</button>
+    <button id="btnStatus" class="b-ghost" disabled>Minta Status</button>
+  </div>
+  <div style="margin-top:9px;font-size:11.5px;color:var(--dim);text-align:center">
+    Perubahan ambang hilang saat Arduino dinyalakan ulang.
+  </div>
+</div>
+
+<div class="card">
+  <h2>Log Komunikasi</h2>
+  <pre id="log"></pre>
+  <div class="row" style="margin-top:10px">
+    <button id="btnHelp" class="b-ghost" disabled>Kirim ?</button>
+    <button id="btnClear" class="b-ghost">Bersihkan</button>
+  </div>
+</div>
+
+<footer>Service FFE0 &middot; Characteristic FFE1 &middot; baud 9600</footer>
+
+<script>
+'use strict';
+
+/* Service yang mungkin dipakai modul serial BLE.
+   Varian CC2541 tidak seragam: sebagian menaruh kirim dan terima di
+   satu characteristic, sebagian memisahkannya, bahkan ke service
+   yang berbeda. Semua kandidat didaftarkan agar dapat diperiksa. */
+const SERVICE_KANDIDAT = [
+  0xFFE0,                                   // HM-10, HC-08, AT-09
+  0xFFE5,                                   // sebagian klon: tulis di FFE9
+  0xFFF0,                                   // varian lain
+  '6e400001-b5a3-f393-e0a9-e50e24dcca9e'    // Nordic UART
+];
+
+let device = null;
+let charTulis = null;      // characteristic untuk mengirim perintah
+let charNotif = null;      // characteristic untuk menerima data
+let rxBuffer = '';
+let notifyAktif = false;
+let timerBaca = null;
+
+const $ = (id) => document.getElementById(id);
+const decoder = new TextDecoder();
+const encoder = new TextEncoder();
+
+const tombolKendali = ['btnOn', 'btnOff', 'btnAuto', 'btnKirimAmbang', 'btnStatus', 'btnHelp'];
+
+/* ---------------- pemeriksaan awal ---------------- */
+
+function periksaDukungan() {
+  if (!navigator.bluetooth) {
+    $('unsupported').classList.remove('hide');
+    $('btnConnect').disabled = true;
+    return false;
+  }
+  // Web Bluetooth menuntut secure context: https atau localhost.
+  if (!window.isSecureContext) {
+    $('insecure').classList.remove('hide');
+    $('btnConnect').disabled = true;
+    return false;
+  }
+  return true;
+}
+
+/* ---------------- log ---------------- */
+
+function log(pesan, arah) {
+  const el = $('log');
+  const jam = new Date().toLocaleTimeString('id-ID', { hour12: false });
+  const tanda = arah === 'out' ? '>>' : arah === 'in' ? '<<' : '--';
+  el.textContent += `[${jam}] ${tanda} ${pesan}\n`;
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ---------------- koneksi ---------------- */
+
+async function sambungkan() {
+  try {
+    log('Membuka pemilih perangkat...');
+
+    /* Banyak modul CC2541 tidak mengiklankan service FFE0 di paket
+       advertisement, sehingga penyaringan berdasarkan service sering
+       gagal menemukannya. Karena itu seluruh perangkat ditampilkan,
+       dan FFE0 didaftarkan sebagai optionalServices agar tetap bisa
+       diakses setelah tersambung. */
+    device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: SERVICE_KANDIDAT
+    });
+
+    log(`Dipilih: ${device.name || '(tanpa nama)'}`);
+    device.addEventListener('gattserverdisconnected', onTerputus);
+
+    const server = await device.gatt.connect();
+
+    /* Periksa seluruh service kandidat dan catat setiap characteristic
+       beserta kemampuannya, lalu pilih sendiri mana yang dipakai untuk
+       mengirim dan mana untuk menerima. Keduanya bisa berbeda. */
+    charTulis = null;
+    charNotif = null;
+    let ketemu = 0;
+
+    for (const uuidService of SERVICE_KANDIDAT) {
+      let service;
+      try {
+        service = await server.getPrimaryService(uuidService);
+      } catch (e) {
+        continue;                 // service ini tidak ada pada modul
+      }
+
+      const chars = await service.getCharacteristics();
+      log(`Service ${ringkasUuid(service.uuid)} — ${chars.length} characteristic:`);
+
+      for (const c of chars) {
+        const p = c.properties;
+        const kemampuan = ['read', 'write', 'writeWithoutResponse', 'notify', 'indicate']
+          .filter((k) => p[k]);
+        log(`   ${ringkasUuid(c.uuid)} → ${kemampuan.join(', ') || '(tidak ada)'}`);
+        ketemu++;
+
+        if (!charTulis && (p.write || p.writeWithoutResponse)) charTulis = c;
+        if (!charNotif && (p.notify || p.indicate))            charNotif = c;
+      }
+    }
+
+    if (ketemu === 0) {
+      throw new Error('Tidak ada service serial yang dikenali pada perangkat ini.');
+    }
+
+    log('---');
+    log(`Jalur kirim  : ${charTulis ? ringkasUuid(charTulis.uuid) : 'TIDAK ADA'}`);
+    log(`Jalur terima : ${charNotif ? ringkasUuid(charNotif.uuid) : 'TIDAK ADA'}`);
+
+    /* Notifikasi diupayakan, tetapi kegagalannya tidak membatalkan
+       koneksi, karena pengiriman perintah tetap harus bisa dilakukan. */
+    notifyAktif = false;
+    if (charNotif) {
+      try {
+        await charNotif.startNotifications();
+        charNotif.addEventListener('characteristicvaluechanged', onDataMasuk);
+        notifyAktif = true;
+        log('Notifikasi aktif.');
+      } catch (e) {
+        log(`Notifikasi gagal: ${e.message}`);
+      }
+    }
+
+    if (!notifyAktif && charNotif && charNotif.properties.read) {
+      log('Beralih ke mode baca berkala setiap 2 detik.');
+      mulaiBacaBerkala();
+    }
+
+    if (!charTulis) {
+      log('PERINGATAN: tidak ada characteristic yang dapat ditulisi.');
+      log('Perintah tidak akan bisa dikirim. Lihat web/README.md.');
+    }
+
+    setTersambung(true);
+
+    // Minta status awal supaya panel tidak kosong.
+    if (charTulis) setTimeout(() => kirim('S'), 600);
+
+  } catch (err) {
+    if (err && err.name === 'NotFoundError') {
+      log('Pemilihan dibatalkan, atau perangkat tidak ditemukan.');
+    } else if (err && err.name === 'NotSupportedError') {
+      log('GAGAL: service FFE0 tidak ada pada perangkat ini.');
+      log('Pastikan yang dipilih memang modul serial BLE.');
+    } else {
+      log(`GAGAL: ${err && err.message ? err.message : err}`);
+    }
+    setTersambung(false);
+  }
+}
+
+function putuskan() {
+  if (device && device.gatt.connected) device.gatt.disconnect();
+}
+
+function onTerputus() {
+  log('Koneksi terputus.');
+  hentikanBacaBerkala();
+  notifyAktif = false;
+  charTulis = null;
+  charNotif = null;
+  setTersambung(false);
+}
+
+function setTersambung(ok) {
+  $('dot').classList.toggle('on', ok);
+  $('connTxt').textContent = ok
+    ? `Tersambung ke ${device && device.name ? device.name : 'perangkat'}`
+    : 'Belum tersambung';
+  $('btnConnect').classList.toggle('hide', ok);
+  $('btnDisconnect').classList.toggle('hide', !ok);
+  tombolKendali.forEach((id) => { $(id).disabled = !ok; });
+  if (!ok) {
+    ['vPersen', 'vSensor', 'vKondisi', 'vPompa', 'vMode', 'vSuhu', 'vRH', 'vTekanan', 'vCahaya'].forEach((id) => {
+      $(id).textContent = '--';
+    });
+    $('bar').style.width = '0';
+  }
+}
+
+/* ---------------- kirim perintah ---------------- */
+
+/* Menyingkat UUID 128-bit menjadi bentuk 16-bit bila memungkinkan,
+   agar log lebih mudah dibaca: 0000ffe1-0000-... menjadi FFE1. */
+function ringkasUuid(uuid) {
+  const m = /^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/i.exec(uuid);
+  return m ? m[1].toUpperCase() : uuid;
+}
+
+async function kirim(perintah) {
+  if (!charTulis) {
+    log('Tidak ada jalur kirim pada perangkat ini.');
+    return;
+  }
+
+  const data = encoder.encode(perintah + '\n');
+  const p = charTulis.properties;
+
+  /* Pemilihan metode tulis berdasarkan properti characteristic, bukan
+     keberadaan fungsinya. Fungsi writeValueWithoutResponse() tersedia
+     di browser modern meski modulnya tidak mendukung mode itu. */
+  try {
+    if (p.write) {
+      await charTulis.writeValue(data);
+    } else {
+      await charTulis.writeValueWithoutResponse(data);
+    }
+    log(perintah, 'out');
+  } catch (err) {
+    /* Bila satu mode gagal, coba mode yang lain sebelum menyerah. */
+    try {
+      if (p.write) {
+        await charTulis.writeValueWithoutResponse(data);
+      } else {
+        await charTulis.writeValue(data);
+      }
+      log(perintah + '  (mode tulis alternatif)', 'out');
+    } catch (err2) {
+      log(`Gagal mengirim '${perintah}': ${err2.message || err2}`);
+      log(`Characteristic ${ringkasUuid(charTulis.uuid)} menolak penulisan.`);
+    }
+  }
+}
+
+/* Cadangan bila Notify tidak tersedia: baca characteristic berkala. */
+function mulaiBacaBerkala() {
+  hentikanBacaBerkala();
+  timerBaca = setInterval(async () => {
+    if (!charNotif) return;
+    try {
+      const v = await charNotif.readValue();
+      const teks = decoder.decode(v).trim();
+      if (teks) { log(teks, 'in'); teks.split(/\r?\n/).forEach(uraikan); }
+    } catch (e) {
+      /* diamkan, pembacaan berikutnya mungkin berhasil */
+    }
+  }, 2000);
+}
+
+function hentikanBacaBerkala() {
+  if (timerBaca) { clearInterval(timerBaca); timerBaca = null; }
+}
+
+/* ---------------- terima data ---------------- */
+
+function onDataMasuk(event) {
+  rxBuffer += decoder.decode(event.target.value);
+
+  const baris = rxBuffer.split(/\r?\n/);
+  rxBuffer = baris.pop();          // sisa baris belum lengkap
+
+  baris.forEach((b) => {
+    const teks = b.trim();
+    if (teks) { log(teks, 'in'); uraikan(teks); }
+  });
+}
+
+/* Membaca berbagai bentuk keluaran Arduino:
+     [OTOMATIS] 420 (82%) 28.5C 65% 15234lx BASAH | Pompa: MATI   (format lengkap dengan sensor)
+     [OTOMATIS] 1014 (0%) 123lx KERING | Pompa: MATI   (dengan cahaya saja)
+     [OTOMATIS] 1014 (0%) KERING | Pompa: MATI         (tanpa sensor tambahan)
+     ADC: 420, Kelembapan: 82.5%, Suhu: 28.5°C, ...  (format status 'S') */
+function uraikan(teks) {
+  // 🐛 DEBUG: Log teks yang diterima
+  console.log('📥 Data masuk:', teks);
+  
+  // Format lengkap BARU dengan tekanan: [MODE] adc (persen) suhuC rh% tekananhPa luxlx kondisi | Pompa: status
+  let cocok = teks.match(/^\[([A-Z\-]+)\]\s+(\d+)\s+\((\d+)%\)\s+([\d.]+)C\s+(\d+)%\s+(\d+)hPa\s+(\d+)lx\s+(\S+)\s*\|\s*Pompa:\s*(.+)$/);
+  if (cocok) {
+    console.log('✅ Regex 1 cocok! Parsing data...');
+    setPanel(cocok[1], cocok[2], cocok[3], cocok[8], cocok[9], cocok[7], cocok[4], cocok[5], cocok[6]);
+    return;
+  }
+  
+  // Format lama tanpa tekanan: [MODE] adc (persen) suhuC rh% luxlx kondisi | Pompa: status
+  cocok = teks.match(/^\[([A-Z\-]+)\]\s+(\d+)\s+\((\d+)%\)\s+([\d.]+)C\s+(\d+)%\s+(\d+)lx\s+(\S+)\s*\|\s*Pompa:\s*(.+)$/);
+  if (cocok) {
+    console.log('✅ Regex 2 cocok! (tanpa tekanan)');
+    setPanel(cocok[1], cocok[2], cocok[3], cocok[7], cocok[8], cocok[6], cocok[4], cocok[5], null);
+    return;
+  }
+  
+  // Format AI lengkap: [MODE] adc (persen) suhuC rh% tekananhPa luxlx durasi status pompa (jika ada AI)
+  cocok = teks.match(/^\[([A-Z\-]+)\]\s+(\d+)\s+\((\d+)%\)\s+([\d.]+)C\s+(\d+)%\s+(\d+)hPa\s+(\d+)lx\s+([\d.]+)s\s+(\S+)\s+(\S+)$/);
+  if (cocok) {
+    console.log('✅ Regex 3 cocok! (AI mode)');
+    setPanel(cocok[1], cocok[2], cocok[3], cocok[9], cocok[10], cocok[7], cocok[4], cocok[5], cocok[6]);
+    return;
+  }
+  
+  // Format ringkas dengan cahaya: [MODE] sensor (persen) cahayalx kondisi | Pompa: status
+  cocok = teks.match(/^\[(\w+)\]\s+(\d+)\s+\((\d+)%\)\s+(\d+)lx\s+(\S+)\s*\|\s*Pompa:\s*(.+)$/);
+  if (cocok) {
+    console.log('✅ Regex 4 cocok! (dengan cahaya)');
+    setPanel(cocok[1], cocok[2], cocok[3], cocok[5], cocok[6], cocok[4], null, null, null);
+    return;
+  }
+  
+  // Format ringkas tanpa cahaya: [MODE] sensor (persen) kondisi | Pompa: status
+  cocok = teks.match(/^\[(\w+)\]\s+(\d+)\s+\((\d+)%\)\s+(\S+)\s*\|\s*Pompa:\s*(.+)$/);
+  if (cocok) {
+    console.log('✅ Regex 5 cocok! (tanpa cahaya)');
+    setPanel(cocok[1], cocok[2], cocok[3], cocok[4], cocok[5], null, null, null, null);
+    return;
+  }
+  
+  console.log('❌ Tidak ada regex yang cocok untuk:', teks);
+
+  // Jawaban perintah S yang tercetak baris demi baris.
+  let m;
+  if ((m = teks.match(/^ADC\s*:\s*(\d+)/)))              $('vSensor').textContent  = m[1];
+  if ((m = teks.match(/^Kelembapan\s*:\s*([\d.]+)%/)))   { 
+    const persen = parseFloat(m[1]).toFixed(1);
+    $('vPersen').textContent = persen + '%'; 
+    $('bar').style.width = persen + '%'; 
+  }
+  if ((m = teks.match(/^Suhu\s*:\s*([\d.]+)\s*°?C/)))    $('vSuhu').textContent    = parseFloat(m[1]).toFixed(1) + '°C';
+  if ((m = teks.match(/^RH\s*:\s*([\d.]+)%/)))           $('vRH').textContent      = parseFloat(m[1]).toFixed(1) + '%';
+  if ((m = teks.match(/^Tekanan\s*:\s*([\d.]+)\s*hPa/))) $('vTekanan').textContent = parseFloat(m[1]).toFixed(0) + ' hPa';
+  if ((m = teks.match(/^Cahaya\s*:\s*([\d.]+)\s*lux/)))  $('vCahaya').textContent  = parseFloat(m[1]).toFixed(0) + ' lx';
+  if ((m = teks.match(/^Cahaya\s*:\s*N\/A/)))            $('vCahaya').textContent  = 'N/A';
+  if ((m = teks.match(/^Kondisi\s*:\s*(\S+)/)))          $('vKondisi').textContent = m[1];
+  if ((m = teks.match(/^Mode\s*:\s*(\S+)/)))             $('vMode').textContent    = m[1];
+  if ((m = teks.match(/^Pompa\s*:\s*(.+)$/)))            $('vPompa').textContent   = m[1].trim();
+  if ((m = teks.match(/Ambang kering\s*:\s*>=\s*(\d+)/))) $('inKering').value = m[1];
+  if ((m = teks.match(/Ambang basah\s*:\s*<=\s*(\d+)/)))  $('inBasah').value  = m[1];
+}
+
+function setPanelAI(mode, sensor, persen, kondisi, pompa, cahaya, suhu, rh, tekanan) {
+  $('vMode').textContent    = mode;
+  $('vSensor').textContent  = sensor;
+  $('vPersen').textContent  = persen + '%';
+  $('vKondisi').textContent = kondisi;
+  $('vPompa').textContent   = pompa.trim();
+  $('bar').style.width      = persen + '%';
+  
+  if (cahaya !== null && cahaya !== undefined) {
+    const lux = parseFloat(cahaya);
+    $('vCahaya').textContent = (lux >= 0 ? lux.toFixed(0) + ' lx' : 'N/A');
+  }
+  
+  if (suhu !== null && suhu !== undefined) {
+    $('vSuhu').textContent = parseFloat(suhu).toFixed(1) + '°C';
+  }
+  
+  if (rh !== null && rh !== undefined) {
+    $('vRH').textContent = parseFloat(rh).toFixed(1) + '%';
+  }
+  
+  if (tekanan !== null && tekanan !== undefined) {
+    $('vTekanan').textContent = parseFloat(tekanan).toFixed(0) + ' hPa';
+  }
+}
+
+function setPanel(mode, sensor, persen, kondisi, pompa, cahaya, suhu, rh, tekanan) {
+  $('vMode').textContent    = mode;
+  $('vSensor').textContent  = sensor;
+  $('vPersen').textContent  = persen + '%';
+  $('vKondisi').textContent = kondisi;
+  $('vPompa').textContent   = pompa.trim();
+  $('bar').style.width      = persen + '%';
+  
+  if (cahaya !== null && cahaya !== undefined) {
+    const lux = parseFloat(cahaya);
+    $('vCahaya').textContent = (lux >= 0 ? lux.toFixed(0) + ' lx' : 'N/A');
+  }
+  
+  if (suhu !== null && suhu !== undefined) {
+    $('vSuhu').textContent = parseFloat(suhu).toFixed(1) + '°C';
+  }
+  
+  if (rh !== null && rh !== undefined) {
+    $('vRH').textContent = parseFloat(rh).toFixed(1) + '%';
+  }
+  
+  if (tekanan !== null && tekanan !== undefined) {
+    $('vTekanan').textContent = parseFloat(tekanan).toFixed(0) + ' hPa';
+  }
+}
+
+/* ---------------- ambang batas ---------------- */
+
+async function kirimAmbang() {
+  const kering = parseInt($('inKering').value, 10);
+  const basah  = parseInt($('inBasah').value, 10);
+
+  if (!Number.isFinite(kering) || !Number.isFinite(basah)) {
+    log('Ambang harus berupa angka.');
+    return;
+  }
+  if (kering < 1 || kering > 1023 || basah < 1 || basah > 1023) {
+    log('Ambang harus di antara 1 dan 1023.');
+    return;
+  }
+  if (basah >= kering) {
+    log('Ambang basah harus lebih kecil dari ambang kering.');
+    return;
+  }
+
+  /* Kirim yang basah lebih dulu. Arduino menolak nilai kering yang
+     tidak berada di atas ambang basah saat ini, sehingga urutan ini
+     menghindari penolakan saat keduanya digeser ke bawah. */
+  await kirim('B' + basah);
+  setTimeout(() => kirim('K' + kering), 350);
+}
+
+/* ---------------- pemasangan event ---------------- */
+
+$('btnConnect').addEventListener('click', sambungkan);
+$('btnDisconnect').addEventListener('click', putuskan);
+$('btnOn').addEventListener('click',   () => kirim('N'));
+$('btnOff').addEventListener('click',  () => kirim('F'));
+$('btnAuto').addEventListener('click', () => kirim('A'));
+$('btnStatus').addEventListener('click', () => kirim('S'));
+$('btnHelp').addEventListener('click',   () => kirim('?'));
+$('btnKirimAmbang').addEventListener('click', kirimAmbang);
+$('btnClear').addEventListener('click', () => { $('log').textContent = ''; });
+
+if (periksaDukungan()) {
+  log('Siap. Tekan "Sambungkan Perangkat".');
+} else {
+  log('Prasyarat belum terpenuhi, lihat peringatan di atas.');
+}
+</script>
+</body>
+</html>
